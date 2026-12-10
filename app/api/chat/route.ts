@@ -191,7 +191,7 @@ export async function POST(req: NextRequest) {
             'API authentication failed. Verify your Gemini API key in Settings > Secrets.';
         } else if (rawMessage.includes('RESOURCE_EXHAUSTED') || rawMessage.includes('429')) {
           friendlyMessage =
-            'Rate limit reached for the current API quota. Wait a moment or try AIR Flash.';
+            'Rate limit reached for the current API quota. Wait a moment or switch to A I R 4 Argon.';
         }
         sendEvent({
           type: 'error',

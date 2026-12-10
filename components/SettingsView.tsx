@@ -7,7 +7,6 @@ import {
   Sun,
   Check,
   Clock,
-  Sparkles,
   LogOut,
   MailCheck,
   RefreshCw,
@@ -51,13 +50,13 @@ const THEME_OPTIONS: Array<{
   {
     id: 'dark',
     label: 'Dark Mode',
-    description: 'Obsidian low-glare canvas tuned for extended sessions.',
+    description: 'Warm obsidian canvas tuned for calm, focused sessions.',
     icon: Moon,
   },
   {
     id: 'light',
     label: 'Light Mode',
-    description: 'Crisp warm-stone daylight canvas with sharp contrast.',
+    description: 'Warm alabaster paper canvas with crisp editorial contrast.',
     icon: Sun,
   },
 ];
@@ -106,7 +105,9 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
     setClaimMessage(null);
     try {
       const res = await claimFreeUltraPass();
-      setClaimMessage(res.message || (res.ok ? '15-day Free AI Ultra activated.' : 'Unable to claim.'));
+      setClaimMessage(
+        res.message || (res.ok ? '15-day Free AI Ultra activated.' : 'Unable to claim.'),
+      );
     } finally {
       setClaiming(false);
     }
@@ -144,10 +145,10 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
     <div className="h-full overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       <div className="max-w-4xl mx-auto space-y-8">
         <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+          <h1 className="font-editorial text-2xl sm:text-3xl font-normal tracking-tight text-[#1D1C19] dark:text-[#F0EFEA]">
             Settings
           </h1>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
+          <p className="text-sm text-[#737168] dark:text-[#9A9890]">
             Manage appearance mode, your Year-End AI Ultra offer, account security, and defaults.
           </p>
         </div>
@@ -155,45 +156,45 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
         {/* 1. End-of-Year 15-Day Free AI Ultra Claim (2-Day Limited Window) */}
         <section
           aria-labelledby="ultra-offer-heading"
-          className="rounded-xl border border-blue-600/40 dark:border-blue-500/40 bg-white dark:bg-[#131519] p-6 space-y-5"
+          className="rounded-2xl border border-[#D97757]/55 bg-white dark:bg-[#22221F] p-6 space-y-5"
         >
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-medium text-blue-600 dark:text-blue-400">
-                <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                <span>End-of-Year Sale · Limited 2-Day Window</span>
+              <div className="flex items-center gap-2 text-xs font-medium text-[#D97757]">
+                <Sun className="w-3.5 h-3.5 shrink-0" />
+                <span>A I R End-of-Year Sale · Limited 2-Day Window</span>
               </div>
               <h2
                 id="ultra-offer-heading"
-                className="text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100"
+                className="font-editorial text-xl sm:text-2xl font-normal tracking-tight text-[#1D1C19] dark:text-[#F0EFEA]"
               >
                 {isUltraClaimed
                   ? '15-Day Free AI Ultra Subscription Active'
                   : 'Claim 15 Days of Free AI Ultra'}
               </h2>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-xl leading-relaxed">
+              <p className="text-sm text-[#66645C] dark:text-[#A4A29A] max-w-xl leading-relaxed">
                 {isUltraClaimed
-                  ? 'Your Year-End AI Ultra pass is unlocked across all devices with maximum deep reasoning, priority speed, and zero billing.'
-                  : 'Unlock our highest reasoning tier, priority throughput, and extended token capacity free for 15 full days. This Year-End claim stays available for 2 days only.'}
+                  ? 'Your Year-End AI Ultra pass is unlocked across all devices with A I R 5 Helium deep reasoning, priority speed, and zero billing.'
+                  : 'Unlock A I R 5 Helium complex reasoning, priority throughput, and extended token capacity free for 15 full days. This Year-End claim stays available for 2 days only.'}
               </p>
             </div>
 
             {!isUltraClaimed && (
-              <div className="shrink-0 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#0E1013] px-4 py-3 text-left sm:text-right">
-                <div className="flex items-center sm:justify-end gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">
+              <div className="shrink-0 rounded-xl border border-[#E2DFD5] dark:border-[#34332F] bg-[#FAF9F5] dark:bg-[#191917] px-4 py-3 text-left sm:text-right">
+                <div className="flex items-center sm:justify-end gap-1.5 text-[11px] text-[#78766E] dark:text-[#9A9890] mb-1">
                   <Clock className="w-3.5 h-3.5" />
                   <span>{offerExpired ? 'Claim window closed' : 'Offer ends in'}</span>
                 </div>
-                <p className="font-mono tabular-nums text-base font-semibold text-neutral-900 dark:text-neutral-100">
+                <p className="font-mono tabular-nums text-base font-semibold text-[#1D1C19] dark:text-[#F0EFEA]">
                   {countdown.days}d : {countdown.hours}h : {countdown.minutes}m : {countdown.seconds}s
                 </p>
               </div>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-neutral-200/80 dark:border-neutral-800/80">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#EAE7DE] dark:border-[#2E2D29]">
             {isUltraClaimed ? (
-              <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-600 dark:text-neutral-300">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-[#57554E] dark:text-[#C5C3BA]">
                 <span className="inline-flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
                   <Check className="w-4 h-4" />
                   <span>AI Ultra Unlocked</span>
@@ -214,14 +215,14 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
               </div>
             ) : (
               <>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                <p className="text-xs text-[#78766E] dark:text-[#9A9890]">
                   No Stripe card required · Auto-expires cleanly after 15 days
                 </p>
                 <button
                   type="button"
                   onClick={handleClaimUltra}
                   disabled={claiming || offerExpired}
-                  className="h-10 px-5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                  className="h-10 px-5 rounded-full bg-[#D97757] hover:bg-[#C66647] disabled:opacity-50 text-white text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
                 >
                   {claiming ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -245,26 +246,30 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
         {/* 2. Appearance Settings: System (Dark), Dark, Light */}
         <section
           aria-labelledby="appearance-heading"
-          className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#131519] p-6 space-y-5"
+          className="rounded-2xl border border-[#E2DFD5] dark:border-[#2C2B28] bg-white dark:bg-[#22221F] p-6 space-y-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2
                 id="appearance-heading"
-                className="text-base font-semibold text-neutral-900 dark:text-neutral-100"
+                className="text-base font-medium text-[#1D1C19] dark:text-[#F0EFEA]"
               >
                 Appearance
               </h2>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              <p className="text-xs text-[#78766E] dark:text-[#9A9890]">
                 Choose how AIR looks on this device and across your A I R workspace.
               </p>
             </div>
-            <span className="text-xs text-neutral-500 dark:text-neutral-400">
+            <span className="text-xs text-[#78766E] dark:text-[#9A9890]">
               Active: {resolvedTheme === 'dark' ? 'Dark' : 'Light'}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="Theme mode">
+          <div
+            className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+            role="radiogroup"
+            aria-label="Theme mode"
+          >
             {THEME_OPTIONS.map((opt) => {
               const Icon = opt.icon;
               const selected = themePreference === opt.id;
@@ -277,27 +282,23 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
                   onClick={() => setThemePreference(opt.id)}
                   className={`text-left rounded-xl border p-4 transition-colors space-y-2.5 ${
                     selected
-                      ? 'border-blue-600 dark:border-blue-500 bg-blue-50/40 dark:bg-blue-950/25'
-                      : 'border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700'
+                      ? 'border-[#D97757] bg-[#D97757]/8'
+                      : 'border-[#E2DFD5] dark:border-[#302F2B] hover:border-[#CCC8BC] dark:hover:border-[#42403B]'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <Icon
                       className={`w-4 h-4 ${
-                        selected
-                          ? 'text-blue-600 dark:text-blue-400'
-                          : 'text-neutral-500 dark:text-neutral-400'
+                        selected ? 'text-[#D97757]' : 'text-[#78766E] dark:text-[#9A9890]'
                       }`}
                     />
-                    {selected && (
-                      <Check className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                    )}
+                    {selected && <Check className="w-4 h-4 text-[#D97757]" />}
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    <p className="text-sm font-medium text-[#1D1C19] dark:text-[#F0EFEA]">
                       {opt.label}
                     </p>
-                    <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
+                    <p className="mt-0.5 text-xs text-[#78766E] dark:text-[#9A9890] leading-relaxed">
                       {opt.description}
                     </p>
                   </div>
@@ -310,17 +311,17 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
         {/* 3. Account & Email Authentication */}
         <section
           aria-labelledby="account-heading"
-          className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#131519] p-6 space-y-5"
+          className="rounded-2xl border border-[#E2DFD5] dark:border-[#2C2B28] bg-white dark:bg-[#22221F] p-6 space-y-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2
                 id="account-heading"
-                className="text-base font-semibold text-neutral-900 dark:text-neutral-100"
+                className="text-base font-medium text-[#1D1C19] dark:text-[#F0EFEA]"
               >
                 Account & Email Sync
               </h2>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              <p className="text-xs text-[#78766E] dark:text-[#9A9890]">
                 Sign in with email or Google to keep conversations and usage analytics synced.
               </p>
             </div>
@@ -328,7 +329,7 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
               <button
                 type="button"
                 onClick={logOut}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-[#1B1E24] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-full border border-[#DDDAD0] dark:border-[#34332F] text-[#2B2A27] dark:text-[#E5E4DE] hover:bg-[#F3F2EC] dark:hover:bg-[#2C2C28] transition-colors whitespace-nowrap"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sign Out</span>
@@ -337,7 +338,7 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-full bg-[#1D1C19] dark:bg-[#F5F4EF] text-[#FAF9F5] dark:text-[#141413] hover:opacity-90 transition-opacity whitespace-nowrap"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Sign In with Email</span>
@@ -346,16 +347,16 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
           </div>
 
           {user && (
-            <div className="space-y-4 pt-3 border-t border-neutral-200/80 dark:border-neutral-800/80">
+            <div className="space-y-4 pt-3 border-t border-[#EAE7DE] dark:border-[#2E2D29]">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="text-neutral-500 dark:text-neutral-400">Signed in email</span>
-                <span className="font-mono text-neutral-900 dark:text-neutral-100">
+                <span className="text-[#78766E] dark:text-[#9A9890]">Signed in email</span>
+                <span className="font-mono text-[#1D1C19] dark:text-[#F0EFEA]">
                   {user.email} · {isEmailVerified ? 'Verified' : 'Verification pending'}
                 </span>
               </div>
 
               {!isEmailVerified && (
-                <div className="rounded-lg border border-amber-300/60 dark:border-amber-700/50 bg-amber-50/70 dark:bg-amber-950/25 p-3.5 space-y-2.5 text-xs">
+                <div className="rounded-xl border border-amber-400/50 bg-amber-50/70 dark:bg-amber-950/25 p-3.5 space-y-2.5 text-xs">
                   <p className="text-amber-900 dark:text-amber-200">
                     Verify your email address to enable cloud persistence across devices.
                   </p>
@@ -363,7 +364,7 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
                     <button
                       type="button"
                       onClick={handleResendVerify}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-600 text-white font-medium hover:bg-amber-700 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-600 text-white font-medium hover:bg-amber-700 transition-colors"
                     >
                       <MailCheck className="w-3.5 h-3.5" />
                       <span>Resend Link</span>
@@ -371,7 +372,7 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
                     <button
                       type="button"
                       onClick={handleCheckVerify}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-amber-400/60 text-amber-900 dark:text-amber-200 font-medium hover:bg-amber-100/60 dark:hover:bg-amber-900/30 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-amber-500/60 text-amber-900 dark:text-amber-200 font-medium hover:bg-amber-100/60 dark:hover:bg-amber-900/30 transition-colors"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>I Verified — Refresh</span>
@@ -389,13 +390,13 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
                   value={nameInput}
                   onChange={(e) => setNameDraft(e.target.value)}
                   maxLength={100}
-                  placeholder="Display name"
-                  className="flex-1 h-10 px-3.5 text-sm rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#0E1013] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-blue-600/35"
+                  placeholder="Your display name (shown in greeting)"
+                  className="flex-1 h-10 px-4 text-sm rounded-full border border-[#DDDAD0] dark:border-[#34332F] bg-[#FAF9F5] dark:bg-[#191917] text-[#1D1C19] dark:text-[#F0EFEA] focus:outline-none focus:ring-2 focus:ring-[#D97757]/35"
                 />
                 <button
                   type="submit"
                   disabled={savingName}
-                  className="h-10 px-4 rounded-lg bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-950 text-xs font-medium hover:opacity-90 disabled:opacity-50 transition-opacity whitespace-nowrap"
+                  className="h-10 px-5 rounded-full bg-[#1D1C19] dark:bg-[#F5F4EF] text-[#FAF9F5] dark:text-[#141413] text-xs font-medium hover:opacity-90 disabled:opacity-50 transition-opacity whitespace-nowrap"
                 >
                   {savingName ? 'Saving…' : nameSaved ? 'Saved' : 'Update Name'}
                 </button>
@@ -407,16 +408,16 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
         {/* 4. Default Workspace Instructions */}
         <section
           aria-labelledby="instructions-heading"
-          className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#131519] p-6 space-y-3"
+          className="rounded-2xl border border-[#E2DFD5] dark:border-[#2C2B28] bg-white dark:bg-[#22221F] p-6 space-y-3"
         >
           <div>
             <h2
               id="instructions-heading"
-              className="text-base font-semibold text-neutral-900 dark:text-neutral-100"
+              className="text-base font-medium text-[#1D1C19] dark:text-[#F0EFEA]"
             >
               Default System Instructions
             </h2>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            <p className="text-xs text-[#78766E] dark:text-[#9A9890]">
               Guide tone, formatting, and technical depth across every conversation.
             </p>
           </div>
@@ -425,8 +426,8 @@ export function SettingsView({ onOpenAuth }: SettingsViewProps) {
             value={systemInstruction}
             onChange={(e) => setSystemInstruction(e.target.value)}
             maxLength={1500}
-            placeholder="Example: Prefer TypeScript over JavaScript, keep explanations concise, and include complexity notes."
-            className="w-full rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#0E1013] p-3 text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-blue-600/35"
+            placeholder="Example: Prefer concise explanations and clean TypeScript code blocks."
+            className="w-full rounded-xl border border-[#DDDAD0] dark:border-[#34332F] bg-[#FAF9F5] dark:bg-[#191917] p-3.5 text-sm text-[#1D1C19] dark:text-[#F0EFEA] placeholder:text-[#8E8C84] focus:outline-none focus:ring-2 focus:ring-[#D97757]/35"
           />
         </section>
       </div>

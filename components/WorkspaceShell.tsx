@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   MessageSquare,
@@ -9,23 +9,61 @@ import {
   Settings,
   Plus,
   PanelLeftClose,
-  PanelLeftOpen,
-  Menu,
+  AlignLeft,
   X,
   Trash2,
   Sun,
   Moon,
   Monitor,
   LogIn,
-  Sparkles,
+  Search,
+  Ghost,
 } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { useApp } from '@/components/providers/AppProvider';
 import { ChatWorkspace } from '@/components/ChatWorkspace';
-import { UsageDashboard } from '@/components/UsageDashboard';
-import { BillingView } from '@/components/BillingView';
-import { SettingsView } from '@/components/SettingsView';
-import { AuthModal } from '@/components/AuthModal';
 import type { ActiveSection, ThemePreference } from '@/lib/types';
+
+const UsageDashboard = dynamic(
+  () => import('@/components/UsageDashboard').then((m) => m.UsageDashboard),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-full flex items-center justify-center text-xs text-[#8E8C84]">
+        Loading usage dashboard…
+      </div>
+    ),
+  },
+);
+
+const BillingView = dynamic(
+  () => import('@/components/BillingView').then((m) => m.BillingView),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-full flex items-center justify-center text-xs text-[#8E8C84]">
+        Loading plans…
+      </div>
+    ),
+  },
+);
+
+const SettingsView = dynamic(
+  () => import('@/components/SettingsView').then((m) => m.SettingsView),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-full flex items-center justify-center text-xs text-[#8E8C84]">
+        Loading settings…
+      </div>
+    ),
+  },
+);
+
+const AuthModal = dynamic(
+  () => import('@/components/AuthModal').then((m) => m.AuthModal),
+  { ssr: false },
+);
 
 const NAV_ITEMS: Array<{ id: ActiveSection; label: string; icon: typeof MessageSquare }> = [
   { id: 'chat', label: 'Workspace', icon: MessageSquare },
@@ -33,13 +71,6 @@ const NAV_ITEMS: Array<{ id: ActiveSection; label: string; icon: typeof MessageS
   { id: 'billing', label: 'Billing & Plans', icon: CreditCard },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
-
-const SECTION_BREADCRUMBS: Record<ActiveSection, string> = {
-  chat: 'Workspace / Chat',
-  dashboard: 'Console / Usage Dashboard',
-  billing: 'Account / Billing & Plans',
-  settings: 'Preferences / Settings',
-};
 
 export function WorkspaceShell() {
   const {
@@ -59,35 +90,59 @@ export function WorkspaceShell() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [searchText, setSearchText] = useState('');
+  const [temporaryMode, setTemporaryMode] = useState(false);
 
-  // Global keyboard shortcut: Cmd/Ctrl + K starts a new chat
+  // Global keyboard shortcuts: Cmd/Ctrl + K opens search / new chat
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        startNewChat();
-        setActiveSection('chat');
+        setSearchModalOpen((prev) => !prev);
+      }
+      if (e.key === 'Escape') {
+        setSearchModalOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [startNewChat]);
+  }, []);
+
+  const filteredConversations = useMemo(() => {
+    const q = searchText.trim().toLowerCase();
+    if (!q) return conversations;
+    return conversations.filter(
+      (c) =>
+        c.title.toLowerCase().includes(q) || c.lastPreview.toLowerCase().includes(q),
+    );
+  }, [conversations, searchText]);
 
   const handleNavigate = (section: ActiveSection) => {
     setActiveSection(section);
     setMobileMenuOpen(false);
+    setSearchModalOpen(false);
   };
 
   const handleSelectThread = async (id: string) => {
+    setTemporaryMode(false);
     await selectConversation(id);
     setActiveSection('chat');
     setMobileMenuOpen(false);
+    setSearchModalOpen(false);
   };
 
   const handleNewChat = () => {
     startNewChat();
     setActiveSection('chat');
     setMobileMenuOpen(false);
+    setSearchModalOpen(false);
+  };
+
+  const handleToggleTemporary = () => {
+    setTemporaryMode((prev) => !prev);
+    startNewChat();
+    setActiveSection('chat');
   };
 
   const cycleTheme = () => {
@@ -100,16 +155,16 @@ export function WorkspaceShell() {
     themePreference === 'light' ? Sun : themePreference === 'dark' ? Moon : Monitor;
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#F3F3F1] dark:bg-[#101216] border-r border-neutral-200 dark:border-neutral-800/90 select-none">
+    <div className="flex flex-col h-full bg-[#EFECE5] dark:bg-[#141413] border-r border-[#E2DFD5] dark:border-[#262522] select-none">
       {/* Brand + Collapse */}
-      <div className="h-14 px-4 flex items-center justify-between border-b border-neutral-200/80 dark:border-neutral-800/80 shrink-0">
+      <div className="h-14 px-4 flex items-center justify-between shrink-0">
         <button
           type="button"
           onClick={handleNewChat}
-          className="flex items-center gap-2 text-base font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 whitespace-nowrap"
+          className="flex items-center gap-2 text-base font-semibold tracking-tight text-[#1D1C19] dark:text-[#F0EFEA] whitespace-nowrap"
         >
-          <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
-          <span>AIR</span>
+          <Sun className="w-4 h-4 text-[#D97757] shrink-0" strokeWidth={1.9} />
+          <span className="font-editorial text-lg tracking-wide">AIR</span>
         </button>
 
         <button
@@ -122,7 +177,7 @@ export function WorkspaceShell() {
             }
           }}
           aria-label="Collapse sidebar"
-          className="p-2 rounded-lg text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 hover:bg-neutral-200/60 dark:hover:bg-neutral-800/60 transition-colors"
+          className="p-2 rounded-full text-[#737168] hover:text-[#1D1C19] dark:text-[#9A9890] dark:hover:text-[#F0EFEA] hover:bg-[#E4E1D7] dark:hover:bg-[#242421] transition-colors"
         >
           {mobileMenuOpen ? (
             <X className="w-4 h-4" />
@@ -132,20 +187,18 @@ export function WorkspaceShell() {
         </button>
       </div>
 
-      {/* Primary New Chat CTA */}
-      <div className="p-3 shrink-0">
+      {/* New Chat Button */}
+      <div className="px-3 pb-3 shrink-0">
         <button
           type="button"
           onClick={handleNewChat}
-          className="w-full h-10 px-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171A20] hover:bg-neutral-50 dark:hover:bg-[#1E222A] text-neutral-900 dark:text-neutral-100 text-xs font-medium flex items-center justify-between transition-colors"
+          className="w-full h-10 px-3.5 rounded-full border border-[#DDDAD0] dark:border-[#2E2D29] bg-[#FAF9F5] dark:bg-[#1F1F1D] hover:bg-white dark:hover:bg-[#272724] text-[#1D1C19] dark:text-[#F0EFEA] text-xs font-medium flex items-center justify-between transition-colors"
         >
           <span className="inline-flex items-center gap-2">
-            <Plus className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            <span>New conversation</span>
+            <Plus className="w-4 h-4 text-[#D97757]" />
+            <span>New chat</span>
           </span>
-          <span className="font-mono text-[10px] text-neutral-400 dark:text-neutral-500">
-            ⌘K
-          </span>
+          <span className="font-mono text-[10px] text-[#8E8C84]">⌘K</span>
         </button>
       </div>
 
@@ -159,10 +212,10 @@ export function WorkspaceShell() {
               key={item.id}
               type="button"
               onClick={() => handleNavigate(item.id)}
-              className={`w-full h-10 px-3 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors whitespace-nowrap ${
+              className={`w-full h-10 px-3 rounded-xl text-xs font-medium flex items-center gap-2.5 transition-colors whitespace-nowrap ${
                 active
-                  ? 'bg-neutral-200/80 dark:bg-[#1E222A] text-neutral-950 dark:text-white'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-200/40 dark:hover:bg-[#181B22]'
+                  ? 'bg-[#E4E1D7] dark:bg-[#252522] text-[#1D1C19] dark:text-[#F4F3EE]'
+                  : 'text-[#66645C] dark:text-[#9E9C94] hover:text-[#1D1C19] dark:hover:text-[#F0EFEA] hover:bg-[#E7E4DC]/70 dark:hover:bg-[#1F1F1C]'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />
@@ -174,13 +227,13 @@ export function WorkspaceShell() {
 
       {/* Recent Threads */}
       <div className="mt-5 px-3 flex-1 min-h-0 flex flex-col">
-        <p className="px-3 pb-2 text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
-          Recent threads
+        <p className="px-3 pb-2 text-[11px] font-medium text-[#8C8A82]">
+          Recent chats
         </p>
         <div className="flex-1 overflow-y-auto space-y-0.5 pr-0.5">
           {conversations.length === 0 ? (
-            <p className="px-3 py-2 text-xs text-neutral-400 dark:text-neutral-500">
-              Conversations appear here once you send a prompt.
+            <p className="px-3 py-2 text-xs text-[#8C8A82]">
+              Your conversations appear here.
             </p>
           ) : (
             conversations.map((conv) => {
@@ -188,10 +241,10 @@ export function WorkspaceShell() {
               return (
                 <div
                   key={conv.id}
-                  className={`group flex items-center justify-between gap-1 rounded-lg px-3 py-2 text-xs transition-colors ${
+                  className={`group flex items-center justify-between gap-1 rounded-xl px-3 py-2 text-xs transition-colors ${
                     isCurrent
-                      ? 'bg-neutral-200/80 dark:bg-[#1E222A] text-neutral-950 dark:text-white font-medium'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/45 dark:hover:bg-[#181B22] hover:text-neutral-900 dark:hover:text-neutral-100'
+                      ? 'bg-[#E4E1D7] dark:bg-[#252522] text-[#1D1C19] dark:text-[#F4F3EE] font-medium'
+                      : 'text-[#66645C] dark:text-[#9E9C94] hover:bg-[#E7E4DC]/70 dark:hover:bg-[#1F1F1C] hover:text-[#1D1C19] dark:hover:text-[#F0EFEA]'
                   }`}
                 >
                   <button
@@ -208,7 +261,7 @@ export function WorkspaceShell() {
                       deleteConversationById(conv.id);
                     }}
                     aria-label={`Delete ${conv.title}`}
-                    className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded text-neutral-400 hover:text-red-600 dark:hover:text-red-400 transition-opacity"
+                    className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded text-[#8C8A82] hover:text-red-500 transition-opacity"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -219,19 +272,19 @@ export function WorkspaceShell() {
         </div>
       </div>
 
-      {/* Bottom Footer: Theme quick cycle + Account */}
-      <div className="p-3 border-t border-neutral-200/80 dark:border-neutral-800/80 space-y-2 shrink-0">
+      {/* Bottom Footer: Ultra Offer + Account + Theme + Company */}
+      <div className="p-3 border-t border-[#E2DFD5] dark:border-[#262522] space-y-2.5 shrink-0">
         {!isUltraClaimed && (
           <button
             type="button"
             onClick={() => handleNavigate('settings')}
-            className="w-full text-left px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#15181E] hover:border-blue-500/60 transition-colors"
+            className="w-full text-left px-3.5 py-2.5 rounded-2xl border border-[#DDDAD0] dark:border-[#2F2E2A] bg-[#FAF9F5] dark:bg-[#1D1D1B] hover:border-[#D97757]/60 transition-colors"
           >
-            <p className="text-xs font-medium text-neutral-900 dark:text-neutral-100">
+            <p className="text-xs font-medium text-[#1D1C19] dark:text-[#F0EFEA]">
               15-Day Free AI Ultra
             </p>
-            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-              Claim in Settings · 2 days left
+            <p className="text-[11px] text-[#78766E] dark:text-[#9A9890]">
+              Claim in Settings · 2 days only
             </p>
           </button>
         )}
@@ -241,17 +294,17 @@ export function WorkspaceShell() {
             <button
               type="button"
               onClick={() => handleNavigate('settings')}
-              className="flex-1 min-w-0 flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-neutral-200/60 dark:hover:bg-[#1A1D24] transition-colors text-left"
+              className="flex-1 min-w-0 flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-[#E4E1D7] dark:hover:bg-[#22221F] transition-colors text-left"
             >
-              <div className="w-7 h-7 rounded-full bg-blue-600/15 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 text-xs font-semibold flex items-center justify-center shrink-0">
-                {(profile?.displayName || user.email || 'M').slice(0, 1).toUpperCase()}
+              <div className="w-8 h-8 rounded-full bg-[#D97757]/18 text-[#C86443] dark:text-[#E58A6C] text-xs font-semibold flex items-center justify-center shrink-0">
+                {(profile?.displayName || user.email || 'A').slice(0, 1).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-medium text-neutral-900 dark:text-neutral-100 truncate">
+                <p className="text-xs font-medium text-[#1D1C19] dark:text-[#F0EFEA] truncate">
                   {profile?.displayName || user.displayName || 'Account'}
                 </p>
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
-                  {isUltraClaimed ? 'AI Ultra Trial' : 'Year-End Free'}
+                <p className="text-[11px] text-[#78766E] dark:text-[#9A9890] truncate">
+                  {isUltraClaimed ? 'AI Ultra Pass' : 'Free Year-End'}
                 </p>
               </div>
             </button>
@@ -259,7 +312,7 @@ export function WorkspaceShell() {
             <button
               type="button"
               onClick={() => setAuthModalOpen(true)}
-              className="flex-1 h-9 px-3 rounded-lg bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-950 text-xs font-medium inline-flex items-center justify-center gap-2 hover:opacity-90 transition-opacity whitespace-nowrap"
+              className="flex-1 h-9 px-3 rounded-full bg-[#1D1C19] dark:bg-[#F2F1EC] text-[#FAF9F5] dark:text-[#141413] text-xs font-medium inline-flex items-center justify-center gap-2 hover:opacity-90 transition-opacity whitespace-nowrap"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>Email Sign In</span>
@@ -271,21 +324,21 @@ export function WorkspaceShell() {
             onClick={cycleTheme}
             title={`Theme: ${themePreference} (click to switch)`}
             aria-label={`Switch theme, current is ${themePreference}`}
-            className="h-9 w-9 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#171A20] text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white inline-flex items-center justify-center transition-colors shrink-0"
+            className="h-9 w-9 rounded-full border border-[#DDDAD0] dark:border-[#2E2D29] bg-[#FAF9F5] dark:bg-[#1F1F1D] text-[#66645C] dark:text-[#B5B3AB] hover:text-[#1D1C19] dark:hover:text-white inline-flex items-center justify-center transition-colors shrink-0"
           >
             <ThemeIcon className="w-4 h-4" />
           </button>
         </div>
 
-        <p className="px-1 text-[11px] text-neutral-400 dark:text-neutral-500">
-          © {new Date().getFullYear()} A I R
+        <p className="px-1 text-[11px] text-[#8E8C84]">
+          © 2026 A I R
         </p>
       </div>
     </div>
   );
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-[#F9F9F8] dark:bg-[#0B0C0E]">
+    <div className="flex h-dvh w-full overflow-hidden bg-[#F5F4EF] dark:bg-[#141413]">
       {/* Desktop sidebar */}
       {!sidebarCollapsed && (
         <aside className="hidden lg:block w-[264px] shrink-0 h-full">
@@ -303,7 +356,7 @@ export function WorkspaceShell() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16 }}
               onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 bg-black/50"
+              className="fixed inset-0 bg-black/55"
             />
             <motion.aside
               initial={{ x: '-100%' }}
@@ -318,18 +371,18 @@ export function WorkspaceShell() {
         )}
       </AnimatePresence>
 
-      {/* Main Content Shell */}
-      <div className="flex-1 min-w-0 flex flex-col h-full">
-        {/* Clean single-row top header (56px height — well within 15% mobile sticky cap) */}
-        <header className="h-14 shrink-0 px-4 sm:px-6 border-b border-neutral-200/80 dark:border-neutral-800/80 bg-[#F9F9F8]/95 dark:bg-[#0B0C0E]/95 backdrop-blur-xs flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 min-w-0">
+      {/* Main Column: Screenshot-style minimalist top bar + curved elevated canvas */}
+      <div className="flex-1 min-w-0 flex flex-col h-full bg-[#F5F4EF] dark:bg-[#141413]">
+        <header className="h-14 shrink-0 px-3.5 sm:px-5 flex items-center justify-between gap-4">
+          {/* Left circular menu/sidebar button (exact screenshot style) */}
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open menu"
-              className="lg:hidden p-2 -ml-2 rounded-lg text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200/60 dark:hover:bg-neutral-800/60"
+              aria-label="Open navigation menu"
+              className="lg:hidden w-10 h-10 rounded-full bg-[#EAE8E1] hover:bg-[#E1DED5] dark:bg-[#242421] dark:hover:bg-[#2E2E2A] text-[#1D1C19] dark:text-[#ECEBE6] inline-flex items-center justify-center transition-colors"
             >
-              <Menu className="w-5 h-5" />
+              <AlignLeft className="w-[18px] h-[18px]" strokeWidth={1.85} />
             </button>
 
             {sidebarCollapsed && (
@@ -337,41 +390,46 @@ export function WorkspaceShell() {
                 type="button"
                 onClick={() => setSidebarCollapsed(false)}
                 aria-label="Expand sidebar"
-                className="hidden lg:inline-flex p-2 -ml-2 rounded-lg text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200/60 dark:hover:bg-neutral-800/60"
+                className="hidden lg:inline-flex w-10 h-10 rounded-full bg-[#EAE8E1] hover:bg-[#E1DED5] dark:bg-[#242421] dark:hover:bg-[#2E2E2A] text-[#1D1C19] dark:text-[#ECEBE6] items-center justify-center transition-colors"
               >
-                <PanelLeftOpen className="w-4 h-4" />
+                <AlignLeft className="w-[18px] h-[18px]" strokeWidth={1.85} />
               </button>
             )}
-
-            <span className="text-xs sm:text-sm font-medium text-neutral-700 dark:text-neutral-300 truncate">
-              {SECTION_BREADCRUMBS[activeSection]}
-            </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {user ? (
-              <button
-                type="button"
-                onClick={() => handleNavigate(activeSection === 'dashboard' ? 'chat' : 'dashboard')}
-                className="px-3.5 py-2 text-xs font-medium rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#131519] text-neutral-800 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-[#1B1E24] transition-colors whitespace-nowrap shrink-0"
-              >
-                {activeSection === 'dashboard' ? 'Back to Chat' : 'View Usage'}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setAuthModalOpen(true)}
-                className="px-4 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap shrink-0"
-              >
-                Sign In
-              </button>
-            )}
+          {/* Right grouped Search + Temporary Ghost buttons (exact screenshot style) */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSearchModalOpen(true)}
+              aria-label="Search conversations"
+              title="Search conversations (⌘K)"
+              className="h-10 w-10 rounded-l-full rounded-r-xl bg-[#EAE8E1] hover:bg-[#E1DED5] dark:bg-[#242421] dark:hover:bg-[#2E2E2A] text-[#1D1C19] dark:text-[#ECEBE6] inline-flex items-center justify-center transition-colors"
+            >
+              <Search className="w-[18px] h-[18px]" strokeWidth={1.8} />
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleTemporary}
+              aria-label="Toggle temporary private chat"
+              aria-pressed={temporaryMode}
+              title={temporaryMode ? 'Temporary chat active' : 'Start temporary private chat'}
+              className={`h-10 w-10 rounded-r-full rounded-l-xl inline-flex items-center justify-center transition-colors ${
+                temporaryMode
+                  ? 'bg-[#D97757] text-white'
+                  : 'bg-[#EAE8E1] hover:bg-[#E1DED5] dark:bg-[#242421] dark:hover:bg-[#2E2E2A] text-[#1D1C19] dark:text-[#ECEBE6]'
+              }`}
+            >
+              <Ghost className="w-[18px] h-[18px]" strokeWidth={1.8} />
+            </button>
           </div>
         </header>
 
-        {/* Active Section Viewport */}
-        <main className="flex-1 min-h-0 overflow-hidden">
-          {activeSection === 'chat' && <ChatWorkspace onNavigate={handleNavigate} />}
+        {/* Curved Elevated Workspace Sheet (matches screenshot top rounded border) */}
+        <main className="flex-1 min-h-0 overflow-hidden rounded-t-[26px] lg:rounded-tr-none border-t border-x lg:border-r-0 border-[#E2DFD5] dark:border-[#292825] bg-[#FAF9F5] dark:bg-[#1B1B19]">
+          {activeSection === 'chat' && (
+            <ChatWorkspace onNavigate={handleNavigate} temporaryMode={temporaryMode} />
+          )}
           {activeSection === 'dashboard' && <UsageDashboard onNavigate={handleNavigate} />}
           {activeSection === 'billing' && <BillingView onNavigate={handleNavigate} />}
           {activeSection === 'settings' && (
@@ -380,7 +438,93 @@ export function WorkspaceShell() {
         </main>
       </div>
 
-      <AuthModal open={authModalOpen} onClose={() => setAuthModalOpen(false)} />
+      {/* Quick Search & Navigation Command Modal */}
+      <AnimatePresence>
+        {searchModalOpen && (
+          <div
+            className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search chats and workspace"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.14 }}
+              onClick={() => setSearchModalOpen(false)}
+              className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.98, y: -6 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.98, y: -6 }}
+              transition={{ duration: 0.16 }}
+              className="relative z-10 w-full max-w-lg rounded-2xl border border-[#DDDAD0] dark:border-[#34332F] bg-[#FAF9F5] dark:bg-[#1E1E1C] shadow-2xl overflow-hidden"
+            >
+              <div className="flex items-center gap-2.5 px-4 h-12 border-b border-[#E5E2D9] dark:border-[#2C2B28]">
+                <Search className="w-4 h-4 text-[#85837A]" />
+                <input
+                  type="text"
+                  autoFocus
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  placeholder="Search chats or jump to Usage, Settings…"
+                  className="flex-1 bg-transparent text-sm text-[#1D1C19] dark:text-[#F0EFEA] placeholder:text-[#8E8C84] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setSearchModalOpen(false)}
+                  className="p-1 text-[#85837A] hover:text-[#1D1C19] dark:hover:text-white"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="p-2 max-h-80 overflow-y-auto space-y-1">
+                <button
+                  type="button"
+                  onClick={handleNewChat}
+                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-[#1D1C19] dark:text-[#F0EFEA] hover:bg-[#EFECE5] dark:hover:bg-[#292926] transition-colors"
+                >
+                  <Plus className="w-4 h-4 text-[#D97757]" />
+                  <span>Start a new AIR conversation</span>
+                </button>
+                <div className="flex flex-wrap gap-1.5 px-2 py-1">
+                  {NAV_ITEMS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleNavigate(item.id)}
+                      className="px-3 py-1.5 rounded-full text-xs bg-[#EFECE5] dark:bg-[#282825] text-[#4A4842] dark:text-[#D5D3CB] hover:text-[#1D1C19] dark:hover:text-white transition-colors"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                {filteredConversations.length > 0 && (
+                  <div className="pt-2 border-t border-[#E5E2D9] dark:border-[#2C2B28] space-y-0.5">
+                    <p className="px-3 py-1 text-[11px] text-[#8E8C84]">Conversations</p>
+                    {filteredConversations.slice(0, 8).map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => handleSelectThread(c.id)}
+                        className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#2B2A27] dark:text-[#DFDDD6] hover:bg-[#EFECE5] dark:hover:bg-[#292926] truncate transition-colors"
+                      >
+                        {c.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {authModalOpen && (
+        <AuthModal open={authModalOpen} onClose={() => setAuthModalOpen(false)} />
+      )}
     </div>
   );
 }

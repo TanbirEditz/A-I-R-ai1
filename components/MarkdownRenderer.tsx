@@ -20,7 +20,7 @@ function CodeBlock({
 
   if (isInline) {
     return (
-      <code className="px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-[#1E2128] text-neutral-900 dark:text-neutral-100 font-mono text-[0.84em]">
+      <code className="px-1.5 py-0.5 rounded bg-[#EFECE5] dark:bg-[#2A2A27] text-[#1D1C19] dark:text-[#F0EFEA] font-mono text-[0.84em]">
         {children}
       </code>
     );
@@ -37,19 +37,23 @@ function CodeBlock({
   };
 
   return (
-    <div className="my-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#0D0F12] overflow-hidden">
-      <div className="flex items-center justify-between px-3.5 py-2 border-b border-neutral-200 dark:border-neutral-800/80 text-xs text-neutral-500 dark:text-neutral-400">
+    <div className="my-3.5 rounded-xl border border-[#E2DFD5] dark:border-[#2F2E2A] bg-[#F5F4EF] dark:bg-[#141413] overflow-hidden">
+      <div className="flex items-center justify-between px-3.5 py-2 border-b border-[#E2DFD5] dark:border-[#2A2926] text-xs text-[#78766E] dark:text-[#9A9890]">
         <span className="font-mono">{lang}</span>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-[#57554E] dark:text-[#C5C3BA] hover:text-[#1D1C19] dark:hover:text-white transition-colors"
         >
-          {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+          {copied ? (
+            <Check className="w-3.5 h-3.5 text-emerald-500" />
+          ) : (
+            <Copy className="w-3.5 h-3.5" />
+          )}
           <span>{copied ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
-      <pre className="p-3.5 overflow-x-auto text-neutral-900 dark:text-neutral-100 bg-transparent m-0">
+      <pre className="p-3.5 overflow-x-auto text-[#1D1C19] dark:text-[#ECEBE6] bg-transparent m-0">
         <code className="font-mono text-[13px] leading-relaxed">{rawText}</code>
       </pre>
     </div>
@@ -58,7 +62,7 @@ function CodeBlock({
 
 export function MarkdownRenderer({ content }: { content: string }) {
   return (
-    <div className="lumina-markdown text-neutral-800 dark:text-neutral-200 break-words">
+    <div className="lumina-markdown text-[#242320] dark:text-[#E5E4DE] break-words">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
@@ -71,7 +75,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
               href={href}
               target="_blank"
               rel="noreferrer"
-              className="text-blue-600 dark:text-blue-400 underline underline-offset-2 hover:opacity-80"
+              className="text-[#C86443] dark:text-[#E58A6C] underline underline-offset-2 hover:opacity-80"
             >
               {children}
             </a>

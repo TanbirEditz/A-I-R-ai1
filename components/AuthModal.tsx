@@ -127,7 +127,7 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-black/60 backdrop-blur-[2px]"
           />
 
           <motion.div
@@ -135,13 +135,13 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-md rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#131519] p-6 sm:p-7 shadow-xl"
+            className="relative z-10 w-full max-w-md rounded-2xl border border-[#DDDAD0] dark:border-[#34332F] bg-[#FAF9F5] dark:bg-[#1E1E1C] p-6 sm:p-7 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-4 mb-6">
               <div>
                 <h2
                   id="auth-modal-title"
-                  className="text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100"
+                  className="font-editorial text-2xl font-normal tracking-tight text-[#1D1C19] dark:text-[#F0EFEA]"
                 >
                   {mode === 'signin'
                     ? 'Sign in to AIR'
@@ -149,7 +149,7 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
                       ? 'Create your A I R account'
                       : 'Reset your password'}
                 </h2>
-                <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+                <p className="mt-1 text-sm text-[#737168] dark:text-[#9A9890]">
                   {mode === 'signin'
                     ? 'Sync your AIR conversations, usage analytics, and Year-End Ultra pass.'
                     : mode === 'signup'
@@ -161,21 +161,20 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
                 type="button"
                 onClick={onClose}
                 aria-label="Close sign in dialog"
-                className="p-2 -m-1 rounded-lg text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors"
+                className="p-2 -m-1 rounded-full text-[#78766E] hover:text-[#1D1C19] dark:text-[#9A9890] dark:hover:text-[#F0EFEA] hover:bg-[#EAE8E1] dark:hover:bg-[#2C2C28] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Mode segmented tabs */}
-            <div className="grid grid-cols-2 gap-1 p-1 mb-5 rounded-lg bg-neutral-100 dark:bg-[#1B1E24]">
+            <div className="grid grid-cols-2 gap-1 p-1 mb-5 rounded-full bg-[#EFECE5] dark:bg-[#151514]">
               <button
                 type="button"
                 onClick={() => switchMode('signin')}
-                className={`py-2 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                className={`py-2 px-3 text-xs font-medium rounded-full transition-colors whitespace-nowrap ${
                   mode === 'signin'
-                    ? 'bg-white dark:bg-[#131519] text-neutral-900 dark:text-neutral-100 shadow-xs'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
+                    ? 'bg-white dark:bg-[#2A2A27] text-[#1D1C19] dark:text-[#F0EFEA] shadow-xs'
+                    : 'text-[#737168] dark:text-[#9A9890] hover:text-[#1D1C19] dark:hover:text-[#E5E4DE]'
                 }`}
               >
                 Email Sign In
@@ -183,10 +182,10 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
               <button
                 type="button"
                 onClick={() => switchMode('signup')}
-                className={`py-2 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                className={`py-2 px-3 text-xs font-medium rounded-full transition-colors whitespace-nowrap ${
                   mode === 'signup'
-                    ? 'bg-white dark:bg-[#131519] text-neutral-900 dark:text-neutral-100 shadow-xs'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
+                    ? 'bg-white dark:bg-[#2A2A27] text-[#1D1C19] dark:text-[#F0EFEA] shadow-xs'
+                    : 'text-[#737168] dark:text-[#9A9890] hover:text-[#1D1C19] dark:hover:text-[#E5E4DE]'
                 }`}
               >
                 Create Account
@@ -194,7 +193,7 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
             </div>
 
             {errorMsg && (
-              <div className="mb-4 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50/80 dark:bg-red-950/30 p-3 text-xs text-red-700 dark:text-red-300 space-y-2">
+              <div className="mb-4 rounded-xl border border-red-300/70 dark:border-red-900/60 bg-red-50/80 dark:bg-red-950/30 p-3 text-xs text-red-700 dark:text-red-300 space-y-2">
                 <div className="flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{errorMsg}</span>
@@ -214,7 +213,7 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
             )}
 
             {successMsg && (
-              <div className="mb-4 rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/80 dark:bg-emerald-950/30 p-3 text-xs text-emerald-800 dark:text-emerald-300 flex items-start gap-2">
+              <div className="mb-4 rounded-xl border border-emerald-300/60 dark:border-emerald-900/60 bg-emerald-50/80 dark:bg-emerald-950/30 p-3 text-xs text-emerald-800 dark:text-emerald-300 flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{successMsg}</span>
               </div>
@@ -225,21 +224,21 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
                 <div>
                   <label
                     htmlFor="auth-name"
-                    className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
+                    className="block text-xs font-medium text-[#4A4842] dark:text-[#CFCDB8] mb-1.5"
                   >
                     Full name
                   </label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <User className="w-4 h-4 text-[#8E8C84] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="auth-name"
                       type="text"
                       autoComplete="name"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="Alex Rivera"
+                      placeholder="Tanbir"
                       maxLength={100}
-                      className="w-full h-11 pl-9 pr-3 text-sm rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-[#0E1013] text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-blue-600/40 focus:border-blue-600 transition-colors"
+                      className="w-full h-11 pl-10 pr-3.5 text-sm rounded-xl border border-[#DDDAD0] dark:border-[#34332F] bg-white dark:bg-[#161614] text-[#1D1C19] dark:text-[#F0EFEA] placeholder:text-[#8E8C84] focus:outline-none focus:ring-2 focus:ring-[#D97757]/35 focus:border-[#D97757] transition-colors"
                     />
                   </div>
                 </div>
@@ -248,12 +247,12 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
               <div>
                 <label
                   htmlFor="auth-email"
-                  className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
+                  className="block text-xs font-medium text-[#4A4842] dark:text-[#CFCDB8] mb-1.5"
                 >
                   Email address
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Mail className="w-4 h-4 text-[#8E8C84] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="auth-email"
                     type="email"
@@ -263,7 +262,7 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@company.com"
                     maxLength={254}
-                    className="w-full h-11 pl-9 pr-3 text-sm rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-[#0E1013] text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-blue-600/40 focus:border-blue-600 transition-colors"
+                    className="w-full h-11 pl-10 pr-3.5 text-sm rounded-xl border border-[#DDDAD0] dark:border-[#34332F] bg-white dark:bg-[#161614] text-[#1D1C19] dark:text-[#F0EFEA] placeholder:text-[#8E8C84] focus:outline-none focus:ring-2 focus:ring-[#D97757]/35 focus:border-[#D97757] transition-colors"
                   />
                 </div>
               </div>
@@ -273,7 +272,7 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
                   <div className="flex items-center justify-between mb-1.5">
                     <label
                       htmlFor="auth-password"
-                      className="text-xs font-medium text-neutral-700 dark:text-neutral-300"
+                      className="text-xs font-medium text-[#4A4842] dark:text-[#CFCDB8]"
                     >
                       Password
                     </label>
@@ -281,14 +280,14 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
                       <button
                         type="button"
                         onClick={() => switchMode('reset')}
-                        className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                        className="text-xs text-[#D97757] hover:underline"
                       >
                         Forgot password?
                       </button>
                     )}
                   </div>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-[#8E8C84] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="auth-password"
                       type={showPassword ? 'text' : 'password'}
@@ -298,13 +297,13 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Minimum 6 characters"
-                      className="w-full h-11 pl-9 pr-10 text-sm rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-[#0E1013] text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-blue-600/40 focus:border-blue-600 transition-colors"
+                      className="w-full h-11 pl-10 pr-10 text-sm rounded-xl border border-[#DDDAD0] dark:border-[#34332F] bg-white dark:bg-[#161614] text-[#1D1C19] dark:text-[#F0EFEA] placeholder:text-[#8E8C84] focus:outline-none focus:ring-2 focus:ring-[#D97757]/35 focus:border-[#D97757] transition-colors"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#8E8C84] hover:text-[#1D1C19] dark:hover:text-[#F0EFEA]"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -315,7 +314,7 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-11 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                className="w-full h-11 px-4 rounded-full bg-[#D97757] hover:bg-[#C66647] disabled:opacity-60 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
               >
                 {submitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -338,25 +337,25 @@ export function AuthModal({ open, onClose, initialMode = 'signin' }: AuthModalPr
               <button
                 type="button"
                 onClick={() => switchMode('signin')}
-                className="mt-3 w-full text-center text-xs text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100"
+                className="mt-3 w-full text-center text-xs text-[#78766E] dark:text-[#9A9890] hover:text-[#1D1C19] dark:hover:text-[#F0EFEA]"
               >
                 Back to sign in
               </button>
             )}
 
             <div className="my-5 flex items-center gap-3">
-              <div className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
-              <span className="text-xs text-neutral-400 dark:text-neutral-500">or</span>
-              <div className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
+              <div className="h-px flex-1 bg-[#E2DFD5] dark:bg-[#2E2D29]" />
+              <span className="text-xs text-[#8E8C84]">or</span>
+              <div className="h-px flex-1 bg-[#E2DFD5] dark:bg-[#2E2D29]" />
             </div>
 
             <button
               type="button"
               disabled={submitting}
               onClick={handleGoogle}
-              className="w-full h-11 px-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#191C22] hover:bg-neutral-50 dark:hover:bg-[#20242C] text-neutral-900 dark:text-neutral-100 text-sm font-medium inline-flex items-center justify-center gap-2.5 transition-colors whitespace-nowrap"
+              className="w-full h-11 px-4 rounded-full border border-[#DDDAD0] dark:border-[#34332F] bg-white dark:bg-[#262623] hover:bg-[#F3F2EC] dark:hover:bg-[#2F2F2B] text-[#1D1C19] dark:text-[#F0EFEA] text-sm font-medium inline-flex items-center justify-center gap-2.5 transition-colors whitespace-nowrap"
             >
-              <span className="font-semibold text-blue-600 dark:text-blue-400">G</span>
+              <span className="font-semibold text-[#D97757]">G</span>
               <span>Continue with Google</span>
             </button>
           </motion.div>

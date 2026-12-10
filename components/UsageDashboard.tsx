@@ -41,7 +41,6 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
     return Math.round(sum / usageLogs.length);
   }, [usageLogs]);
 
-  // Build continuous daily time series for 7D or 30D
   const chartData = useMemo(() => {
     const bucket = new Map<string, { tokens: number; requests: number }>();
     for (const log of usageLogs) {
@@ -71,7 +70,6 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
     return days;
   }, [usageLogs, rangeDays]);
 
-  // Model distribution breakdown
   const modelBreakdown = useMemo(() => {
     const counts: Record<ModelMode, { requests: number; tokens: number }> = {
       fast: { requests: 0, tokens: 0 },
@@ -93,7 +91,7 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
     return (['ultra', 'balanced', 'fast'] as ModelMode[]).map((mode) => ({
       mode,
       label: MODEL_CATALOG[mode].label,
-      apiModel: MODEL_CATALOG[mode].apiModel,
+      tier: MODEL_CATALOG[mode].shortLabel,
       requests: counts[mode].requests,
       tokens: counts[mode].tokens,
       pct: Math.round((counts[mode].tokens / maxTokens) * 100),
@@ -115,7 +113,7 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
     const header = ['Timestamp', 'Model', 'Tier', 'Prompt', 'Prompt Tokens', 'Output Tokens', 'Total Tokens', 'Latency (ms)', 'Status'];
     const rows = filteredLogs.map((l) => [
       new Date(l.createdAtMs).toISOString(),
-      l.model,
+      MODEL_CATALOG[l.modelMode]?.label || l.model,
       l.modelMode,
       `"${l.promptPreview.replace(/"/g, '""')}"`,
       l.promptTokens,
@@ -135,100 +133,93 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
   };
 
   const isDark = resolvedTheme === 'dark';
-  const gridColor = isDark ? '#232730' : '#E5E7EB';
-  const axisColor = isDark ? '#8B92A0' : '#6B7280';
+  const gridColor = isDark ? '#2D2C28' : '#E6E3DA';
+  const axisColor = isDark ? '#9A9890' : '#737168';
 
   return (
     <div className="h-full overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       <div className="max-w-6xl mx-auto space-y-8">
-        {/* Header row */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+            <h1 className="font-editorial text-2xl sm:text-3xl font-normal tracking-tight text-[#1D1C19] dark:text-[#F0EFEA]">
               Usage Dashboard
             </h1>
-            <p className="text-sm text-neutral-500 dark:text-neutral-400">
-              Monitor real-time API throughput, token consumption, and latency across models.
+            <p className="text-sm text-[#737168] dark:text-[#9A9890]">
+              Track throughput, tokens, and latency across A I R 4 Argon, A I R 5 Horizon, and A I R 5 Helium.
             </p>
           </div>
-          <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              disabled={filteredLogs.length === 0}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#131519] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-[#1B1E24] disabled:opacity-45 transition-colors whitespace-nowrap"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export CSV</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={filteredLogs.length === 0}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-full border border-[#DDDAD0] dark:border-[#34332F] bg-white dark:bg-[#232320] text-[#2B2A27] dark:text-[#E8E7E1] hover:bg-[#F3F2EC] dark:hover:bg-[#2C2C28] disabled:opacity-45 transition-colors whitespace-nowrap shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export CSV</span>
+          </button>
         </div>
 
         {/* 4-column KPI strip */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#131519] p-5 space-y-1.5">
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">Total Requests</p>
-            <p className="text-2xl font-semibold font-mono tabular-nums text-neutral-900 dark:text-neutral-100">
+          <div className="rounded-2xl border border-[#E2DFD5] dark:border-[#2C2B28] bg-white dark:bg-[#22221F] p-5 space-y-1.5">
+            <p className="text-xs text-[#737168] dark:text-[#9A9890]">Total Requests</p>
+            <p className="text-2xl font-semibold font-mono tabular-nums text-[#1D1C19] dark:text-[#F0EFEA]">
               {totalRequests.toLocaleString()}
             </p>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              All logged workspace turns
-            </p>
+            <p className="text-xs text-[#85837A]">All logged workspace turns</p>
           </div>
 
-          <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#131519] p-5 space-y-1.5">
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">Tokens Consumed</p>
-            <p className="text-2xl font-semibold font-mono tabular-nums text-neutral-900 dark:text-neutral-100">
+          <div className="rounded-2xl border border-[#E2DFD5] dark:border-[#2C2B28] bg-white dark:bg-[#22221F] p-5 space-y-1.5">
+            <p className="text-xs text-[#737168] dark:text-[#9A9890]">Tokens Consumed</p>
+            <p className="text-2xl font-semibold font-mono tabular-nums text-[#1D1C19] dark:text-[#F0EFEA]">
               {totalTokens.toLocaleString()}
             </p>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 font-mono tabular-nums">
-              {((profile?.totalPromptTokens ?? 0)).toLocaleString()} in ·{' '}
-              {((profile?.totalOutputTokens ?? 0)).toLocaleString()} out
+            <p className="text-xs text-[#85837A] font-mono tabular-nums">
+              {(profile?.totalPromptTokens ?? 0).toLocaleString()} in ·{' '}
+              {(profile?.totalOutputTokens ?? 0).toLocaleString()} out
             </p>
           </div>
 
-          <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#131519] p-5 space-y-1.5">
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">Average Latency</p>
-            <p className="text-2xl font-semibold font-mono tabular-nums text-neutral-900 dark:text-neutral-100">
+          <div className="rounded-2xl border border-[#E2DFD5] dark:border-[#2C2B28] bg-white dark:bg-[#22221F] p-5 space-y-1.5">
+            <p className="text-xs text-[#737168] dark:text-[#9A9890]">Average Latency</p>
+            <p className="text-2xl font-semibold font-mono tabular-nums text-[#1D1C19] dark:text-[#F0EFEA]">
               {avgLatencyMs > 0 ? `${(avgLatencyMs / 1000).toFixed(2)}s` : '—'}
             </p>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              Streaming end-to-end
-            </p>
+            <p className="text-xs text-[#85837A]">Streaming end-to-end</p>
           </div>
 
-          <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#131519] p-5 space-y-1.5">
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">Active Allowance</p>
-            <p className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+          <div className="rounded-2xl border border-[#E2DFD5] dark:border-[#2C2B28] bg-white dark:bg-[#22221F] p-5 space-y-1.5">
+            <p className="text-xs text-[#737168] dark:text-[#9A9890]">Active Plan</p>
+            <p className="text-2xl font-semibold text-[#1D1C19] dark:text-[#F0EFEA]">
               {isUltraClaimed ? 'AI Ultra' : 'Year-End Free'}
             </p>
-            <p className="text-xs text-emerald-600 dark:text-emerald-400">
-              {isUltraClaimed ? '15-day pass active · $0.00' : 'All models unlocked · $0.00'}
+            <p className="text-xs text-[#D97757]">
+              {isUltraClaimed ? '15-day pass active · $0.00' : 'All 3 models free · $0.00'}
             </p>
           </div>
         </div>
 
-        {/* Chart + Model distribution split */}
+        {/* Chart + Model distribution */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
-          <div className="lg:col-span-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#131519] p-5 flex flex-col justify-between space-y-4">
+          <div className="lg:col-span-2 rounded-2xl border border-[#E2DFD5] dark:border-[#2C2B28] bg-white dark:bg-[#22221F] p-5 flex flex-col justify-between space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
+                <h2 className="text-base font-medium text-[#1D1C19] dark:text-[#F0EFEA]">
                   Daily Consumption
                 </h2>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                <p className="text-xs text-[#737168] dark:text-[#9A9890]">
                   {metric === 'tokens' ? 'Total tokens processed per day' : 'API requests per day'}
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <div className="inline-flex items-center p-0.5 rounded-lg bg-neutral-100 dark:bg-[#1B1E24]">
+                <div className="inline-flex items-center p-0.5 rounded-full bg-[#F0EFE9] dark:bg-[#191917]">
                   <button
                     type="button"
                     onClick={() => setMetric('tokens')}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                    className={`px-3 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap ${
                       metric === 'tokens'
-                        ? 'bg-white dark:bg-[#131519] text-neutral-900 dark:text-neutral-100 shadow-xs'
-                        : 'text-neutral-500 dark:text-neutral-400'
+                        ? 'bg-white dark:bg-[#2C2C28] text-[#1D1C19] dark:text-[#F0EFEA] shadow-xs'
+                        : 'text-[#737168] dark:text-[#9A9890]'
                     }`}
                   >
                     Tokens
@@ -236,24 +227,24 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
                   <button
                     type="button"
                     onClick={() => setMetric('requests')}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                    className={`px-3 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap ${
                       metric === 'requests'
-                        ? 'bg-white dark:bg-[#131519] text-neutral-900 dark:text-neutral-100 shadow-xs'
-                        : 'text-neutral-500 dark:text-neutral-400'
+                        ? 'bg-white dark:bg-[#2C2C28] text-[#1D1C19] dark:text-[#F0EFEA] shadow-xs'
+                        : 'text-[#737168] dark:text-[#9A9890]'
                     }`}
                   >
                     Requests
                   </button>
                 </div>
 
-                <div className="inline-flex items-center p-0.5 rounded-lg bg-neutral-100 dark:bg-[#1B1E24]">
+                <div className="inline-flex items-center p-0.5 rounded-full bg-[#F0EFE9] dark:bg-[#191917]">
                   <button
                     type="button"
                     onClick={() => setRangeDays(7)}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors font-mono ${
+                    className={`px-3 py-1 text-xs font-medium rounded-full transition-colors font-mono ${
                       rangeDays === 7
-                        ? 'bg-white dark:bg-[#131519] text-neutral-900 dark:text-neutral-100 shadow-xs'
-                        : 'text-neutral-500 dark:text-neutral-400'
+                        ? 'bg-white dark:bg-[#2C2C28] text-[#1D1C19] dark:text-[#F0EFEA] shadow-xs'
+                        : 'text-[#737168] dark:text-[#9A9890]'
                     }`}
                   >
                     7D
@@ -261,10 +252,10 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
                   <button
                     type="button"
                     onClick={() => setRangeDays(30)}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors font-mono ${
+                    className={`px-3 py-1 text-xs font-medium rounded-full transition-colors font-mono ${
                       rangeDays === 30
-                        ? 'bg-white dark:bg-[#131519] text-neutral-900 dark:text-neutral-100 shadow-xs'
-                        : 'text-neutral-500 dark:text-neutral-400'
+                        ? 'bg-white dark:bg-[#2C2C28] text-[#1D1C19] dark:text-[#F0EFEA] shadow-xs'
+                        : 'text-[#737168] dark:text-[#9A9890]'
                     }`}
                   >
                     30D
@@ -277,9 +268,9 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                   <defs>
-                    <linearGradient id="luminaUsageGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#2563EB" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#2563EB" stopOpacity={0} />
+                    <linearGradient id="airUsageGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#D97757" stopOpacity={0.32} />
+                      <stop offset="95%" stopColor="#D97757" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
@@ -300,50 +291,50 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: isDark ? '#131519' : '#FFFFFF',
-                      borderColor: isDark ? '#262A33' : '#E5E7EB',
-                      borderRadius: '0.5rem',
+                      backgroundColor: isDark ? '#22221F' : '#FFFFFF',
+                      borderColor: isDark ? '#34332F' : '#E2DFD5',
+                      borderRadius: '0.75rem',
                       fontSize: '12px',
-                      color: isDark ? '#F3F4F6' : '#111827',
+                      color: isDark ? '#F0EFEA' : '#1D1C19',
                     }}
                   />
                   <Area
                     type="monotone"
                     dataKey={metric}
-                    stroke="#2563EB"
+                    stroke="#D97757"
                     strokeWidth={2}
                     fillOpacity={1}
-                    fill="url(#luminaUsageGrad)"
+                    fill="url(#airUsageGrad)"
                   />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#131519] p-5 flex flex-col justify-between space-y-5">
+          <div className="rounded-2xl border border-[#E2DFD5] dark:border-[#2C2B28] bg-white dark:bg-[#22221F] p-5 flex flex-col justify-between space-y-5">
             <div>
-              <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
-                Model Distribution
+              <h2 className="text-base font-medium text-[#1D1C19] dark:text-[#F0EFEA]">
+                Model Breakdown
               </h2>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                Tokens and requests by reasoning tier
+              <p className="text-xs text-[#737168] dark:text-[#9A9890]">
+                Tokens and requests by A I R tier
               </p>
             </div>
 
             <div className="space-y-4">
               {modelBreakdown.map((row) => (
                 <div key={row.mode} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                  <div className="flex items-center justify-between text-xs gap-2">
+                    <span className="font-medium text-[#1D1C19] dark:text-[#F0EFEA] truncate">
                       {row.label}
                     </span>
-                    <span className="font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
-                      {row.tokens.toLocaleString()} tok · {row.requests} req
+                    <span className="font-mono tabular-nums text-[#737168] dark:text-[#9A9890] whitespace-nowrap">
+                      {row.tokens.toLocaleString()} · {row.requests} req
                     </span>
                   </div>
-                  <div className="h-1.5 w-full rounded-full bg-neutral-100 dark:bg-[#1E2128] overflow-hidden">
+                  <div className="h-1.5 w-full rounded-full bg-[#EFECE5] dark:bg-[#2E2D29] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-blue-600 dark:bg-blue-500 transition-all duration-200"
+                      className="h-full rounded-full bg-[#D97757] transition-all duration-200"
                       style={{ width: `${row.tokens > 0 ? Math.max(4, row.pct) : 0}%` }}
                     />
                   </div>
@@ -351,8 +342,8 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
               ))}
             </div>
 
-            <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between text-xs">
-              <span className="text-neutral-500 dark:text-neutral-400">Estimated Year-End Cost</span>
+            <div className="pt-3 border-t border-[#E2DFD5] dark:border-[#2C2B28] flex items-center justify-between text-xs">
+              <span className="text-[#737168] dark:text-[#9A9890]">Estimated Year-End Cost</span>
               <span className="font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
                 $0.00
               </span>
@@ -361,37 +352,37 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
         </div>
 
         {/* Activity Log Table */}
-        <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#131519] overflow-hidden">
-          <div className="p-4 sm:p-5 border-b border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-2xl border border-[#E2DFD5] dark:border-[#2C2B28] bg-white dark:bg-[#22221F] overflow-hidden">
+          <div className="p-4 sm:p-5 border-b border-[#E2DFD5] dark:border-[#2C2B28] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
+              <h2 className="text-base font-medium text-[#1D1C19] dark:text-[#F0EFEA]">
                 Recent API Activity
               </h2>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              <p className="text-xs text-[#737168] dark:text-[#9A9890]">
                 Inspect prompt previews, model routing, token usage, and status
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative flex-1 sm:flex-initial">
-                <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[#8E8C84] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter prompts…"
-                  className="h-9 w-full sm:w-48 pl-8 pr-3 text-xs rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#0E1013] text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-blue-600/35"
+                  className="h-9 w-full sm:w-48 pl-8 pr-3 text-xs rounded-full border border-[#DDDAD0] dark:border-[#34332F] bg-[#FAF9F5] dark:bg-[#191917] text-[#1D1C19] dark:text-[#F0EFEA] placeholder:text-[#8E8C84] focus:outline-none focus:ring-2 focus:ring-[#D97757]/35"
                 />
               </div>
-              <div className="inline-flex items-center p-0.5 rounded-lg bg-neutral-100 dark:bg-[#1B1E24]">
+              <div className="inline-flex items-center p-0.5 rounded-full bg-[#F0EFE9] dark:bg-[#191917]">
                 {(['all', 'fast', 'balanced', 'ultra'] as const).map((tab) => (
                   <button
                     key={tab}
                     type="button"
                     onClick={() => setModelFilter(tab)}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                    className={`px-3 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap ${
                       modelFilter === tab
-                        ? 'bg-white dark:bg-[#131519] text-neutral-900 dark:text-neutral-100 shadow-xs'
-                        : 'text-neutral-500 dark:text-neutral-400'
+                        ? 'bg-white dark:bg-[#2C2C28] text-[#1D1C19] dark:text-[#F0EFEA] shadow-xs'
+                        : 'text-[#737168] dark:text-[#9A9890]'
                     }`}
                   >
                     {tab === 'all' ? 'All' : MODEL_CATALOG[tab].shortLabel}
@@ -406,18 +397,18 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
               {[1, 2, 3, 4].map((row) => (
                 <div
                   key={row}
-                  className="h-10 rounded-lg bg-neutral-100 dark:bg-[#1B1E24] animate-pulse"
+                  className="h-10 rounded-xl bg-[#F0EFE9] dark:bg-[#2B2B28] animate-pulse"
                 />
               ))}
             </div>
           ) : filteredLogs.length === 0 ? (
             <div className="py-12 px-6 text-center space-y-3">
-              <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              <p className="text-sm font-medium text-[#1D1C19] dark:text-[#F0EFEA]">
                 {usageLogs.length === 0 ? 'No API requests recorded yet' : 'No matching log entries'}
               </p>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-md mx-auto">
+              <p className="text-xs text-[#737168] dark:text-[#9A9890] max-w-md mx-auto">
                 {usageLogs.length === 0
-                  ? 'Send your first message in the AI Workspace to see live streaming latency and token metrics appear here automatically.'
+                  ? 'Send your first message in AIR to see live streaming latency and token metrics appear here automatically.'
                   : 'Try clearing your search query or selecting All models.'}
               </p>
               {usageLogs.length === 0 && (
@@ -427,7 +418,7 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
                     startNewChat();
                     onNavigate('chat');
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium rounded-full bg-[#1D1C19] dark:bg-[#F5F4EF] text-[#FAF9F5] dark:text-[#141413] hover:opacity-90 transition-opacity"
                 >
                   <MessageSquarePlus className="w-3.5 h-3.5" />
                   <span>Start First Conversation</span>
@@ -438,7 +429,7 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-neutral-200 dark:border-neutral-800 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                  <tr className="border-b border-[#E2DFD5] dark:border-[#2C2B28] text-[11px] font-medium text-[#78766E] dark:text-[#9A9890]">
                     <th className="py-3 px-4 sm:px-5">Time</th>
                     <th className="py-3 px-3">Model</th>
                     <th className="py-3 px-3">Prompt</th>
@@ -447,13 +438,13 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
                     <th className="py-3 px-4 sm:px-5 text-right">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-200/80 dark:divide-neutral-800/80 text-xs">
+                <tbody className="divide-y divide-[#EAE7DE] dark:divide-[#2A2926] text-xs">
                   {filteredLogs.map((log) => (
                     <tr
                       key={log.id}
-                      className="hover:bg-neutral-50 dark:hover:bg-[#191C22] transition-colors"
+                      className="hover:bg-[#FAF9F5] dark:hover:bg-[#282824] transition-colors"
                     >
-                      <td className="py-3 px-4 sm:px-5 font-mono tabular-nums text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
+                      <td className="py-3 px-4 sm:px-5 font-mono tabular-nums text-[#78766E] dark:text-[#9A9890] whitespace-nowrap">
                         {new Date(log.createdAtMs).toLocaleTimeString([], {
                           hour: '2-digit',
                           minute: '2-digit',
@@ -461,16 +452,16 @@ export function UsageDashboard({ onNavigate }: UsageDashboardProps) {
                         {' · '}
                         {log.dateKey.slice(5)}
                       </td>
-                      <td className="py-3 px-3 text-neutral-900 dark:text-neutral-100 whitespace-nowrap font-medium">
+                      <td className="py-3 px-3 text-[#1D1C19] dark:text-[#F0EFEA] whitespace-nowrap font-medium">
                         {MODEL_CATALOG[log.modelMode]?.label || log.model}
                       </td>
-                      <td className="py-3 px-3 text-neutral-600 dark:text-neutral-300 max-w-xs truncate">
+                      <td className="py-3 px-3 text-[#57554E] dark:text-[#C5C3BA] max-w-xs truncate">
                         {log.promptPreview}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono tabular-nums text-neutral-900 dark:text-neutral-100 whitespace-nowrap">
+                      <td className="py-3 px-3 text-right font-mono tabular-nums text-[#1D1C19] dark:text-[#F0EFEA] whitespace-nowrap">
                         {log.totalTokens.toLocaleString()}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono tabular-nums text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
+                      <td className="py-3 px-3 text-right font-mono tabular-nums text-[#78766E] dark:text-[#9A9890] whitespace-nowrap">
                         {(log.latencyMs / 1000).toFixed(2)}s
                       </td>
                       <td className="py-3 px-4 sm:px-5 text-right whitespace-nowrap">
