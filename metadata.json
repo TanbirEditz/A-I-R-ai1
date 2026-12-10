@@ -1,0 +1,8 @@
+{
+  "name": "Lumina AI",
+  "description": "An Antigravity, Claude, and Gemini-inspired AI workspace with real-time streaming chat, usage analytics dashboard, email authentication, theme modes, and Year-End Ultra trial access.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
